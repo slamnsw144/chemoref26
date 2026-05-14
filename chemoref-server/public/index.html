@@ -1,0 +1,632 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>ChemoRef — BCC Oncology Day Unit</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@300;400;500;600&family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,600&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#0d1117;color:#cdd6e0;font-family:'DM Sans',sans-serif;font-size:14px;min-height:100vh}
+.cr-header{background:#161b22;border-bottom:1px solid #2a3340;padding:12px 16px;position:sticky;top:0;z-index:50;display:flex;align-items:center;gap:10px}
+.cr-logo{width:34px;height:34px;background:linear-gradient(135deg,#4fc3a1,#61afef);border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:700;color:#0d1117;flex-shrink:0}
+.cr-title{font-size:16px;font-weight:600;color:#e8f0f8}
+.cr-sub{font-size:9px;color:#7a8a9a;letter-spacing:.5px}
+.cr-tabs{margin-left:auto;display:flex;gap:5px;flex-wrap:wrap}
+.cr-tab{padding:5px 11px;border-radius:5px;border:1px solid #2a3340;background:transparent;color:#7a8a9a;font-size:10px;cursor:pointer;font-family:'DM Mono',monospace;letter-spacing:.3px;transition:all .15s}
+.cr-tab.on{background:#4fc3a1;color:#0d1117;border-color:#4fc3a1;font-weight:500}
+.cr-body{padding:12px 16px;max-width:680px;margin:0 auto}
+.cr-search{width:100%;padding:9px 13px;background:#0d1117;border:1px solid #2a3340;border-radius:7px;color:#e8f0f8;font-size:13px;outline:none;margin-bottom:4px}
+.cr-search:focus{border-color:#4fc3a1}
+.cr-cat{font-family:'DM Mono',monospace;font-size:9px;letter-spacing:1.5px;color:#7a8a9a;text-transform:uppercase;margin:14px 0 6px 2px}
+.cr-card{background:#161b22;border:1px solid #2a3340;border-radius:9px;padding:11px 13px;margin-bottom:7px;cursor:pointer;display:flex;align-items:center;gap:10px;transition:all .15s}
+.cr-card:hover{border-color:#4fc3a1;background:#1e2530}
+.cr-pname{font-family:'DM Mono',monospace;font-size:13px;font-weight:500;color:#e8f0f8}
+.cr-psub{font-size:11px;color:#7a8a9a;margin-top:1px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cr-arrow{color:#7a8a9a;font-size:16px}
+.detail-wrap{padding:12px 16px;max-width:680px;margin:0 auto}
+.sec{background:#161b22;border:1px solid #2a3340;border-radius:9px;margin-bottom:9px;overflow:hidden}
+.sec-hdr{padding:10px 13px;display:flex;align-items:center;gap:7px;cursor:pointer;border-bottom:1px solid #2a3340}
+.sec-title{font-family:'DM Mono',monospace;font-size:10px;letter-spacing:.8px;text-transform:uppercase;color:#7a8a9a;flex:1}
+.sec-body{padding:11px 13px}
+.info-row{display:flex;gap:8px;padding:5px 0;border-bottom:1px solid rgba(42,51,64,.5);font-size:12px}
+.info-row:last-child{border-bottom:none}
+.info-lbl{font-family:'DM Mono',monospace;font-size:9px;color:#7a8a9a;min-width:70px;flex-shrink:0;padding-top:2px}
+.info-val{color:#e8f0f8;flex:1;line-height:1.5}
+.lab-row{display:flex;align-items:center;gap:7px;padding:5px 0;border-bottom:1px solid rgba(42,51,64,.5);font-size:12px}
+.lab-row:last-child{border-bottom:none}
+.dot{width:6px;height:6px;border-radius:50%;flex-shrink:0}
+.drug-blk{background:#0d1117;border:1px solid #2a3340;border-radius:7px;padding:9px 11px;margin-bottom:7px}
+.drug-nm{font-family:'DM Mono',monospace;font-size:12px;font-weight:500;color:#61afef;margin-bottom:4px}
+.drug-dt{font-size:11px;color:#cdd6e0;line-height:1.6}
+.drug-dt span{color:#7a8a9a}
+.tox-blk{background:#0d1117;border-radius:7px;padding:9px 11px;margin-bottom:7px;border-left:3px solid #2a3340}
+.tox-nm{font-weight:500;color:#e8f0f8;font-size:12px;margin-bottom:3px}
+.tox-act{font-size:11px;color:#cdd6e0;line-height:1.5}
+.tip-row{padding:6px 0;border-bottom:1px solid rgba(42,51,64,.4);font-size:11px;color:#cdd6e0;line-height:1.5}
+.tip-row:last-child{border-bottom:none}
+.back-btn{background:#1e2530;border:1px solid #2a3340;color:#4fc3a1;padding:6px 11px;border-radius:6px;font-family:'DM Mono',monospace;font-size:11px;cursor:pointer}
+.nt-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:7px;margin-bottom:12px}
+.nt-btn{background:#161b22;border:1px solid #2a3340;border-radius:9px;padding:11px 6px;cursor:pointer;text-align:center;transition:all .15s}
+.nt-btn.on{background:rgba(79,195,161,.08);border-color:#4fc3a1}
+.nt-icon{font-size:18px;margin-bottom:3px}
+.nt-lbl{font-family:'DM Mono',monospace;font-size:8px;color:#7a8a9a;text-transform:uppercase;line-height:1.3}
+.nt-btn.on .nt-lbl{color:#4fc3a1}
+.mode-row{display:flex;gap:6px;margin-bottom:12px}
+.mode-btn{flex:1;padding:7px;background:#161b22;border:1px solid #2a3340;border-radius:6px;color:#7a8a9a;font-family:'DM Mono',monospace;font-size:9px;cursor:pointer;transition:all .15s}
+.mode-btn.on{background:rgba(79,195,161,.1);border-color:#4fc3a1;color:#4fc3a1}
+.form-box{background:#161b22;border:1px solid #2a3340;border-radius:9px;padding:12px;margin-bottom:10px}
+.form-lbl{display:block;font-family:'DM Mono',monospace;font-size:9px;color:#7a8a9a;letter-spacing:.5px;text-transform:uppercase;margin-bottom:4px}
+.form-inp{width:100%;padding:7px 10px;background:#0d1117;border:1px solid #2a3340;border-radius:6px;color:#e8f0f8;font-size:12px;outline:none;margin-bottom:8px;font-family:'DM Sans',sans-serif}
+.form-inp:focus{border-color:#4fc3a1}
+.form-sel{width:100%;padding:7px 10px;background:#0d1117;border:1px solid #2a3340;border-radius:6px;color:#e8f0f8;font-size:12px;outline:none;margin-bottom:8px}
+.form-2col{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.tox-list{background:#0d1117;border:1px solid #2a3340;border-radius:6px;padding:7px 10px;margin-bottom:8px}
+.tox-item{display:flex;align-items:center;gap:7px;padding:4px 0;border-bottom:1px solid rgba(42,51,64,.4);font-size:11px}
+.tox-item:last-child{border-bottom:none}
+.tox-item input[type=checkbox]{accent-color:#4fc3a1;flex-shrink:0}
+.tox-item label{flex:1;color:#cdd6e0;cursor:pointer}
+.tox-grade{padding:2px 5px;background:#161b22;border:1px solid #2a3340;border-radius:3px;color:#7a8a9a;font-family:'DM Mono',monospace;font-size:9px;outline:none}
+.gen-btn{width:100%;padding:11px;background:linear-gradient(135deg,#4fc3a1,#61afef);border:none;border-radius:9px;color:#0d1117;font-family:'DM Mono',monospace;font-size:12px;font-weight:500;cursor:pointer;margin-bottom:12px;letter-spacing:.3px}
+.gen-btn:disabled{opacity:.5;cursor:not-allowed}
+.out-box{background:#161b22;border:1px solid #2a3340;border-radius:9px;overflow:hidden;margin-bottom:10px}
+.out-hdr{padding:8px 13px;border-bottom:1px solid #2a3340;display:flex;align-items:center;justify-content:space-between}
+.out-lbl{font-family:'DM Mono',monospace;font-size:9px;color:#7a8a9a;letter-spacing:.5px}
+.copy-btn{padding:4px 11px;background:#1e2530;border:1px solid #2a3340;border-radius:5px;color:#4fc3a1;font-family:'DM Mono',monospace;font-size:9px;cursor:pointer}
+.out-body{padding:13px;font-size:12px;line-height:1.8;color:#e8f0f8;white-space:pre-wrap}
+.chk-box{background:#161b22;border:1px solid rgba(240,165,0,.25);border-radius:9px;overflow:hidden;margin-bottom:10px}
+.chk-hdr{padding:8px 13px;border-bottom:1px solid rgba(240,165,0,.2);font-family:'DM Mono',monospace;font-size:9px;color:#f0a500;letter-spacing:.5px}
+.chk-body{padding:10px 13px}
+.chk-item{display:flex;align-items:flex-start;gap:7px;padding:4px 0;border-bottom:1px solid rgba(42,51,64,.3);font-size:11px;color:#cdd6e0}
+.chk-item:last-child{border-bottom:none}
+.chk-item input[type=checkbox]{margin-top:2px;accent-color:#4fc3a1;flex-shrink:0}
+.ai-intro{background:#161b22;border:1px solid #2a3340;border-radius:9px;padding:13px;margin-bottom:12px}
+.ai-intro-title{font-size:15px;font-weight:600;color:#e8f0f8;margin-bottom:4px}
+.ai-intro p{font-size:11px;color:#7a8a9a;line-height:1.5}
+.chips{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:10px}
+.chip{padding:4px 9px;background:#161b22;border:1px solid #2a3340;border-radius:20px;font-size:10px;font-family:'DM Mono',monospace;color:#7a8a9a;cursor:pointer;transition:all .15s}
+.chip:hover{border-color:#4fc3a1;color:#4fc3a1}
+.ai-ta{width:100%;padding:9px 11px;background:#161b22;border:1px solid #2a3340;border-radius:9px;color:#e8f0f8;font-size:13px;resize:none;outline:none;line-height:1.5;min-height:80px;margin-bottom:9px;font-family:'DM Sans',sans-serif}
+.ai-ta:focus{border-color:#4fc3a1}
+.ai-resp{background:#161b22;border:1px solid #2a3340;border-radius:9px;overflow:hidden;margin-top:12px}
+.ai-resp-hdr{padding:8px 13px;border-bottom:1px solid #2a3340;font-family:'DM Mono',monospace;font-size:9px;color:#7a8a9a;letter-spacing:.5px}
+.ai-resp-body{padding:13px;font-size:12px;line-height:1.7;color:#cdd6e0;white-space:pre-wrap}
+.spinner{display:inline-block;width:13px;height:13px;border:2px solid #2a3340;border-top-color:#4fc3a1;border-radius:50%;animation:spin .7s linear infinite;vertical-align:middle;margin-right:7px}
+@keyframes spin{to{transform:rotate(360deg)}}
+.disc{font-size:10px;color:#7a8a9a;text-align:center;padding:12px 0;line-height:1.5;border-top:1px solid #2a3340;margin-top:8px}
+#tab-detail{display:none}
+.detail-hdr{background:#161b22;border-bottom:1px solid #2a3340;padding:11px 16px;position:sticky;top:60px;z-index:40;display:flex;align-items:center;gap:10px}
+</style>
+</head>
+<body>
+
+
+
+<div class="cr-header">
+  <div class="cr-logo">Rx</div>
+  <div>
+    <div class="cr-title">ChemoRef</div>
+    <div class="cr-sub">BCC ONCOLOGY DAY UNIT · eviQ · Slade Pharmacy</div>
+  </div>
+  <div class="cr-tabs">
+    <button class="cr-tab on" onclick="showTab('protocols')">Protocols</button>
+    <button class="cr-tab" onclick="showTab('ai')">AI Consult</button>
+    <button class="cr-tab" onclick="showTab('notes')">Notes</button>
+    <button id="keyBtn" onclick="toggleKeyPanel()" style="padding:5px 10px;border-radius:5px;border:1px solid rgba(79,195,161,.3);background:rgba(79,195,161,.08);color:#4fc3a1;font-size:10px;cursor:pointer;font-family:'DM Mono',monospace;letter-spacing:.3px">⚿ API Key</button>
+  </div>
+</div>
+
+
+<div id="keyPanel" style="display:none;background:#161b22;border-bottom:1px solid #2a3340;padding:12px 16px;position:sticky;top:60px;z-index:90">
+  <div style="max-width:680px;margin:0 auto;display:flex;align-items:center;gap:8px">
+    <input type="password" id="keyInp" placeholder="Paste your Anthropic API key here — sk-ant-api03-..." 
+      style="flex:1;padding:8px 12px;background:#0d1117;border:1px solid #2a3340;border-radius:7px;color:#e8f0f8;font-family:'DM Mono',monospace;font-size:11px;outline:none">
+    <button onclick="saveKey()" style="padding:8px 14px;background:linear-gradient(135deg,#4fc3a1,#61afef);border:none;border-radius:7px;color:#0d1117;font-family:'DM Mono',monospace;font-size:11px;font-weight:500;cursor:pointer;white-space:nowrap">Save →</button>
+    <button onclick="toggleKeyPanel()" style="padding:8px 10px;background:transparent;border:1px solid #2a3340;border-radius:7px;color:#7a8a9a;font-size:11px;cursor:pointer">✕</button>
+  </div>
+  <div id="keyStatus" style="font-family:'DM Mono',monospace;font-size:9px;color:#7a8a9a;margin-top:6px;max-width:680px;margin-left:auto;margin-right:auto"></div>
+</div>
+
+<div id="tab-protocols">
+  <div class="cr-body">
+    <input class="cr-search" placeholder="Search protocols, drugs, indications..." oninput="filterProtos(this.value)">
+    <div id="protoList"></div>
+  </div>
+</div>
+
+<div id="tab-ai" style="display:none">
+  <div class="cr-body">
+    <div class="ai-intro">
+      <div class="ai-intro-title">Clinical AI Consult</div>
+      <p>Describe a patient scenario for real-time guidance based on eviQ/Mosaiq protocol frameworks.</p>
+    </div>
+    <div class="chips" id="chips"></div>
+    <textarea class="ai-ta" id="aiInp" rows="4" placeholder="e.g. FOLFOX C3D1, G1 peripheral neuropathy and cold sensitivity. Can we proceed?"></textarea>
+    <button class="gen-btn" id="aiBtn" onclick="submitAI()">Generate Clinical Response →</button>
+    <div id="aiOut" style="display:none" class="ai-resp">
+      <div class="ai-resp-hdr">AI CLINICAL RESPONSE · eviQ / MOSAIQ FRAMEWORK</div>
+      <div id="aiBody" class="ai-resp-body"></div>
+    </div>
+    <div class="disc">⚕ AI responses are clinical decision support only. Always verify against current eviQ protocols and prescriber orders.</div>
+  </div>
+</div>
+
+<div id="tab-notes" style="display:none">
+  <div class="cr-body">
+    <div class="ai-intro">
+      <div class="ai-intro-title">📝 Note Generator</div>
+      <p>Select note type → fill details → generate Mosaiq-ready note. <b>Structured</b> = step by step. <b>Quick Fill</b> = type rough shorthand, AI polishes it.</p>
+    </div>
+    <div class="nt-grid">
+      <div class="nt-btn" id="nt-port" onclick="selNoteType('port')"><div class="nt-icon">💉</div><div class="nt-lbl">Port Chemo</div></div>
+      <div class="nt-btn" id="nt-infusor" onclick="selNoteType('infusor')"><div class="nt-icon">🔌</div><div class="nt-lbl">Infusor D/C</div></div>
+      <div class="nt-btn" id="nt-sc" onclick="selNoteType('sc')"><div class="nt-icon">💊</div><div class="nt-lbl">SC Injection</div></div>
+      <div class="nt-btn" id="nt-im" onclick="selNoteType('im')"><div class="nt-icon">🩹</div><div class="nt-lbl">IM Faslodex</div></div>
+      <div class="nt-btn" id="nt-immuno" onclick="selNoteType('immuno')"><div class="nt-icon">🧬</div><div class="nt-lbl">Immunotherapy</div></div>
+      <div class="nt-btn" id="nt-herceptin" onclick="selNoteType('herceptin')"><div class="nt-icon">❤️</div><div class="nt-lbl">Herceptin/HER2</div></div>
+    </div>
+    <div id="noteFormArea" style="display:none">
+      <div class="mode-row">
+        <button class="mode-btn on" id="mode-structured" onclick="setMode('structured')">⚙ Structured Form</button>
+        <button class="mode-btn" id="mode-quickfill" onclick="setMode('quickfill')">✦ Quick Fill (AI)</button>
+      </div>
+      <div id="structuredForm" class="form-box"></div>
+      <div id="quickfillForm" class="form-box" style="display:none">
+        <label class="form-lbl">Jot what happened — shorthand is fine</label>
+        <textarea class="form-inp" id="qfText" rows="5" style="min-height:90px;resize:none" placeholder="e.g. folfox c3d1, port fine, pre meds given, G1 neuro stable, no cold sensitivity, treatment ran fine, stable dc"></textarea>
+        <label class="form-lbl">Regimen + Cycle (optional)</label>
+        <input class="form-inp" id="qfRegimen" placeholder="e.g. FOLFOX C3D1">
+      </div>
+      <button class="gen-btn" id="noteGenBtn" onclick="generateNote()">Generate Note →</button>
+      <div id="noteOut" style="display:none" class="out-box">
+        <div class="out-hdr">
+          <span class="out-lbl">MOSAIQ-READY NOTE</span>
+          <button class="copy-btn" id="cpyBtn" onclick="copyNote()">Copy</button>
+        </div>
+        <div id="noteBody" class="out-body"></div>
+      </div>
+      <div id="chkOut" style="display:none" class="chk-box">
+        <div class="chk-hdr">⚑ PRE-SUBMISSION CHECKLIST</div>
+        <div id="chkBody" class="chk-body"></div>
+      </div>
+    </div>
+    <div class="disc">📋 Always review generated notes before pasting into Mosaiq. You are the clinical author.</div>
+  </div>
+</div>
+
+<div id="tab-detail" style="display:none">
+  <div class="detail-hdr">
+    <button class="back-btn" onclick="closeDetail()">← Back</button>
+    <div>
+      <div style="font-size:17px;font-weight:600;color:#e8f0f8" id="dtitle"></div>
+      <div style="font-size:10px;color:#7a8a9a;font-family:'DM Mono',monospace" id="dsub"></div>
+    </div>
+  </div>
+  <div class="detail-wrap" id="dbody"></div>
+</div>
+
+<script>
+let API_KEY='server';
+
+const PROTOS=[
+  {id:'folfox',name:'FOLFOX',cat:'Colorectal',ind:'mCRC, adjuvant CRC — 1st line',cycle:'14 days',col:'#4fc3a1',
+   ov:{regimen:'Oxaliplatin + Leucovorin + 5-FU bolus + 5-FU infusion',cycle:'Every 14 days',access:'Port-a-cath (CVAD required)',duration:'Day 1 ~4–5hrs; infusor D2/3',pharmacy:'Slade Pharmacy'},
+   labs:[{n:'Neutrophils',t:'≥1.5 ×10⁹/L',c:'#e06c75'},{n:'Platelets',t:'≥75 ×10⁹/L',c:'#f0a500'},{n:'eGFR',t:'eGFR >50 (dose-reduce 30–50)',c:'#f0a500'},{n:'LFTs',t:'>3× ULN: review',c:'#f0a500'},{n:'Electrolytes',t:'Correct Mg, K before starting',c:'#4fc3a1'},{n:'Baseline neuro',t:'Document from prior cycle',c:'#4fc3a1'}],
+   pmeds:[{d:'Dexamethasone 8mg',r:'IV',t:'30 min pre'},{d:'Ondansetron 8mg',r:'IV',t:'30 min pre'}],
+   chemo:[{d:'Oxaliplatin',dose:'85 mg/m²',dil:'250–500mL D5W ONLY (NEVER NaCl 0.9%)',rate:'Over 2 hrs',n:'D5W only — chloride incompatibility. No cold during or 3 days post.'},{d:'Leucovorin',dose:'400 mg/m²',dil:'250mL D5W or NaCl 0.9%',rate:'IV bolus over 5 min (BCC)',n:'Prior to 5-FU bolus.'},{d:'5-FU bolus',dose:'400 mg/m²',dil:'Diluted D5W bag',rate:'Over 5 min via port',n:'Confirm dose with 2nd nurse.'},{d:'5-FU infusion',dose:'2400 mg/m²',dil:'Infusor (elastomeric)',rate:'46 hours',n:'Check label, expiry, start/stop times.'}],
+   tox:[{n:'Peripheral Neuropathy',g:'g2',a:'G1: document, warm clothing. G2: discuss dose reduction. G3+: omit oxaliplatin. Track cumulative trend.'},{n:'Cold Dysaesthesia',g:'g2',a:'Educate every cycle: no cold drinks, gloves outdoors, avoid cold surfaces 3–5 days post.'},{n:'Myelosuppression',g:'g3',a:'Nadir D10–14. Fever ≥38°C → ED, blood cultures, ABx.'},{n:'Hypersensitivity (Oxaliplatin)',g:'g3',a:'Risk ↑ after cycle 6–8. Anaphylaxis tray bedside. G3–4 → cease, notify oncologist.'},{n:'Diarrhoea',g:'g2',a:'Loperamide 4mg then 2mg per loose stool. IV hydration if severe.'}],
+   tips:['Oxaliplatin in D5W ONLY — never flush with NaCl 0.9%/Hartmanns.','Cold dysaesthesia: warn every cycle, document if worsening.','Cumulative neuropathy: document CTCAE grade each cycle.','Infusor disconnect: confirm empty, ANTT, document exact stop time.']},
+  {id:'folfiri',name:'FOLFIRI',cat:'Colorectal',ind:'mCRC — 1st or 2nd line',cycle:'14 days',col:'#4fc3a1',
+   ov:{regimen:'Irinotecan + Leucovorin + 5-FU bolus + 5-FU infusion',cycle:'Every 14 days',access:'Port-a-cath required',duration:'Day 1 ~4hrs; infusor D2/3',pharmacy:'Slade Pharmacy'},
+   labs:[{n:'Neutrophils',t:'≥1.5 ×10⁹/L',c:'#e06c75'},{n:'Platelets',t:'≥75 ×10⁹/L',c:'#f0a500'},{n:'LFTs (Bili)',t:'Bilirubin >1.5× ULN → reduce irinotecan 25%',c:'#e06c75'},{n:'UGT1A1',t:'*28/*28: high risk severe toxicity',c:'#e06c75'},{n:'Electrolytes',t:'Correct K and Mg',c:'#4fc3a1'}],
+   pmeds:[{d:'Atropine 0.6mg',r:'SC/IV',t:'Prophylactic or on demand (cholinergic sx)'},{d:'Ondansetron 8mg',r:'IV',t:'30 min pre'},{d:'Dexamethasone 8mg',r:'IV',t:'30 min pre'}],
+   chemo:[{d:'Irinotecan',dose:'180 mg/m²',dil:'250–500mL D5W or NaCl 0.9%',rate:'Over 90 min',n:'Stool may be yellow — normal.'},{d:'Leucovorin',dose:'400 mg/m²',dil:'250mL D5W',rate:'IV bolus over 5 min (BCC)',n:'Prior to 5-FU bolus.'},{d:'5-FU bolus',dose:'400 mg/m²',dil:'Diluted D5W bag',rate:'Over 5 min via port',n:'Confirm dose with 2nd nurse.'},{d:'5-FU infusion',dose:'2400 mg/m²',dil:'Infusor',rate:'46 hours',n:''}],
+   tox:[{n:'Delayed Diarrhoea',g:'g4',a:'CRITICAL. Loperamide 4mg at first loose stool, 2mg every 2hrs (max 16mg/day). G3+ >48hrs → admit IV fluids.'},{n:'Acute Cholinergic Syndrome',g:'g2',a:'During infusion: sweating, cramps, lacrimation. Atropine 0.6mg IV/SC.'},{n:'Neutropenia/FN',g:'g3',a:'Fever ≥38°C → ED. G-CSF may be prescribed.'}],
+   tips:['Loperamide education critical — #1 cause of unplanned admissions.','Discharge: >6 loose stools/day or temp ≥38°C → call or go to ED.','Check UGT1A1 status if available.']},
+  {id:'capox',name:'CAPOX',cat:'Colorectal',ind:'mCRC, adjuvant CRC — alternative to FOLFOX',cycle:'21 days',col:'#4fc3a1',
+   ov:{regimen:'Oxaliplatin IV D1 + Capecitabine oral D1–14',cycle:'Every 21 days',access:'Port or peripheral for oxaliplatin D1',duration:'Day 1 ~3hrs; capecitabine oral at home',pharmacy:'Slade Pharmacy (oxaliplatin IV)'},
+   labs:[{n:'Neutrophils',t:'≥1.5 ×10⁹/L',c:'#e06c75'},{n:'Platelets',t:'≥75 ×10⁹/L',c:'#f0a500'},{n:'eGFR',t:'>30 required. 30–50: reduce capecitabine 25%',c:'#e06c75'},{n:'Warfarin/INR',t:'Capecitabine potentiates warfarin — weekly INR',c:'#e06c75'}],
+   pmeds:[{d:'Ondansetron 8mg',r:'IV',t:'30 min pre'},{d:'Dexamethasone 8mg',r:'IV',t:'30 min pre'}],
+   chemo:[{d:'Oxaliplatin',dose:'130 mg/m²',dil:'250–500mL D5W (NEVER NaCl 0.9%)',rate:'Over 2 hrs',n:'Same cold precautions as FOLFOX. Higher dose than FOLFOX.'},{d:'Capecitabine',dose:'1000 mg/m² BD D1–14',dil:'Oral — within 30 min of meals',rate:'BD 14 days, then 7 days off',n:'HFS prevention from day 1.'}],
+   tox:[{n:'Hand-Foot Syndrome',g:'g2',a:'G1: moisturise daily. G2: dose reduce 25%. G3: HOLD until G1.'},{n:'Peripheral Neuropathy',g:'g2',a:'Cumulative. Cold precautions. G3+ → hold oxaliplatin.'},{n:'Cardiotoxicity',g:'g3',a:'Rare but serious. Chest pain → stop, ECG, cardiology.'},{n:'Warfarin Interaction',g:'g3',a:'Monitor INR weekly. Dose adjustment likely needed.'}],
+   tips:['Capecitabine within 30 min of food.','HFS prevention from day 1: urea cream BD hands and feet.','If on warfarin: weekly INR checks essential.']},
+  {id:'azacitidine',name:'Azacitidine',cat:'Haematology',ind:'MDS, AML in unfit patients',cycle:'28 days (7 days SC)',col:'#61afef',
+   ov:{regimen:'Azacitidine 75mg/m² SC D1–7 every 28 days',cycle:'28 days',access:'SC injection — no IV required',duration:'~20–30 min per injection day',pharmacy:'Slade Pharmacy — refrigerated'},
+   labs:[{n:'FBC (ANC, Plt)',t:'ANC ≥0.5, Plt ≥25 (lower thresholds for MDS)',c:'#e06c75'},{n:'LFTs',t:'Bili >2× ULN: caution',c:'#f0a500'},{n:'Creatinine',t:'≥2× baseline: withhold',c:'#f0a500'}],
+   pmeds:[{d:'Ondansetron 8mg',r:'PO or IV',t:'30–60 min pre-injection'}],
+   chemo:[{d:'Azacitidine',dose:'75 mg/m²',dil:'Reconstitute 4mL sterile water → 25mg/mL. Swirl, do NOT shake.',rate:'SC over <5 min',n:'Max 1mL per site. Split if >1mL. Warm to room temp before injecting.'}],
+   tox:[{n:'Injection Site Reactions',g:'g1',a:'Rotate sites (abdomen preferred). Cold pack after. Document sites.'},{n:'Myelosuppression',g:'g3',a:'Nadir D14–21. FBC before each cycle. Transfusion support as ordered.'},{n:'Nausea/Vomiting',g:'g2',a:'Pre-medicate. Home antiemetics prescribed.'}],
+   tips:['Do NOT shake — swirl gently.','Site rotation chart essential: 7 consecutive injection days.','Warm to room temp before injecting — cold = painful.','Max 1mL per site — split dose if needed.']},
+  {id:'nivolumab',name:'Nivolumab',cat:'Immunotherapy',ind:'Melanoma, NSCLC, RCC, bladder, many others',cycle:'Q2W or Q4W',col:'#f0a500',
+   ov:{regimen:'Nivolumab 240mg Q2W or 480mg Q4W (flat dosing)',cycle:'Every 2 or 4 weeks',access:'Peripheral IV or port',duration:'~60 min + 30 min observation',pharmacy:'Slade Pharmacy — refrigerated'},
+   labs:[{n:'LFTs',t:'Baseline and each cycle',c:'#e06c75'},{n:'TFTs (TSH, fT4)',t:'Baseline then every 2–3 cycles',c:'#f0a500'},{n:'Glucose/HbA1c',t:'Baseline. Immune type 1-like DM can occur.',c:'#f0a500'},{n:'Cortisol/ACTH',t:'If fatigue, hypotension, hyponatraemia',c:'#f0a500'},{n:'Creatinine',t:'Immune nephritis monitoring',c:'#4fc3a1'}],
+   pmeds:[{d:'No routine pre-medication required',r:'—',t:'Steroids/antihistamines only if prior hypersensitivity'}],
+   chemo:[{d:'Nivolumab',dose:'240mg flat (Q2W) or 480mg flat (Q4W)',dil:'100mL NaCl 0.9% or D5W',rate:'Over 30 min (240mg) or 60 min (480mg)',n:'0.2–0.22 micron in-line filter MANDATORY. Observe 30 min post. Do not shake.'}],
+   tox:[{n:'irAE — Any Organ',g:'g3',a:'Education is key. Report: rash, diarrhoea >2/day, SOB, vision changes, joint pain, fatigue, headache.'},{n:'Immune Pneumonitis',g:'g4',a:'G2: HOLD, oral steroids 1mg/kg. G3–4: CEASE, IV methylprednisolone, urgent respiratory review.'},{n:'Immune Colitis',g:'g3',a:'HOLD. Stool cultures. G2: oral steroids. G3+: IV steroids, GI referral.'},{n:'Endocrinopathies',g:'g2',a:'Thyroid: usually continue + replace. Adrenal: steroids, potentially cease.'}],
+   tips:['irAE education EVERY cycle — symptoms can occur months after last dose.','In-line filter 0.2–0.22 micron MANDATORY.','Document irAE screening every visit: rash, bowel, SOB, vision, joints, fatigue, endocrine.']},
+  {id:'pembrolizumab',name:'Pembrolizumab',cat:'Immunotherapy',ind:'Melanoma, NSCLC, TNBC, cervical, gastric, endometrial',cycle:'Q3W or Q6W',col:'#f0a500',
+   ov:{regimen:'Pembrolizumab 200mg Q3W or 400mg Q6W (flat dosing)',cycle:'3 or 6 weekly',access:'Peripheral IV or port',duration:'30 min + 30 min observation',pharmacy:'Slade Pharmacy — do not freeze or shake'},
+   labs:[{n:'LFTs, TFTs, Glucose',t:'Baseline + each cycle',c:'#f0a500'},{n:'Cortisol',t:'Low threshold if fatigue/hypotension',c:'#f0a500'},{n:'Creatinine',t:'Immune nephritis monitoring',c:'#4fc3a1'}],
+   pmeds:[{d:'None routinely required',r:'—',t:'Steroids/antihistamines only if prior hypersensitivity'}],
+   chemo:[{d:'Pembrolizumab',dose:'200mg flat (Q3W) or 400mg flat (Q6W)',dil:'100mL NaCl 0.9% or D5W',rate:'Over 30 minutes exactly',n:'0.2–0.5 micron in-line filter required. Do not shake. Observe 30 min post.'}],
+   tox:[{n:'irAE (All Types)',g:'g3',a:'Same spectrum as nivolumab. Patient education critical at every visit.'},{n:'Pneumonitis',g:'g4',a:'New respiratory symptoms → chest imaging urgently. HOLD. Steroids. Respiratory review.'},{n:'Severe Skin Reactions',g:'g4',a:'SJS/TEN: generalised rash, mucosal involvement → CEASE, dermatology emergency, IV steroids.'}],
+   tips:['In-line filter 0.2–0.5 micron required.','Runs over exactly 30 min — set accurate pump rate.','irAE can occur months after last dose — always screen.']},
+  {id:'rituximab',name:'Rituximab',cat:'Haematology',ind:'NHL, CLL, autoimmune conditions',cycle:'Varies',col:'#61afef',
+   ov:{regimen:'Rituximab 375mg/m² (NHL) or 500mg/m² (CLL) IV',cycle:'Protocol-dependent',access:'Peripheral IV or port',duration:'C1: 4–6hrs. C2+: 90 min or SC',pharmacy:'Slade — confirm IV vs SC formulation on label'},
+   labs:[{n:'FBC',t:'Check counts pre-cycle',c:'#f0a500'},{n:'Hepatitis B serology',t:'MANDATORY before first dose — HBV reactivation risk',c:'#e06c75'},{n:'LFTs',t:'Baseline',c:'#4fc3a1'}],
+   pmeds:[{d:'Paracetamol 1g',r:'PO or IV',t:'30 min pre'},{d:'Antihistamine (promethazine 12.5–25mg)',r:'IV/PO',t:'30–60 min pre'},{d:'Hydrocortisone 100mg',r:'IV',t:'30 min pre (cycle 1)'}],
+   chemo:[{d:'Rituximab',dose:'375mg/m² (NHL) or 500mg/m² (CLL)',dil:'250–500mL NaCl 0.9% or D5W — 1–4mg/mL',rate:'C1: start 50mg/hr → max 400mg/hr. C2+: start 100mg/hr → 400mg/hr',n:'SC formulation from C2+ if C1 tolerated. SC over ~5 min abdomen.'}],
+   tox:[{n:'Infusion Reaction (IRR)',g:'g3',a:'STOP immediately. ABC. Paracetamol, antihistamine, hydrocortisone, adrenaline if anaphylaxis.'},{n:'HBV Reactivation',g:'g4',a:'Screen ALL patients before first dose. HBsAg+ or anti-HBc+ → antiviral prophylaxis.'},{n:'Infections',g:'g3',a:'PCP prophylaxis may be prescribed. Report neurological symptoms (PML).'}],
+   tips:['HBV check NON-NEGOTIABLE before first dose.','Cycle 1: full anaphylaxis tray bedside. Patient within eyeline throughout.','SC from C2: confirm orders clearly state SC vs IV.']},
+  {id:'herceptin',name:'Herceptin (Trastuzumab)',cat:'Breast / HER2',ind:'HER2+ breast cancer, HER2+ gastric',cycle:'Q3W or weekly',col:'#c678dd',
+   ov:{regimen:'8mg/kg loading then 6mg/kg Q3W (or 4mg/kg then 2mg/kg weekly)',cycle:'3-weekly or weekly',access:'Peripheral IV or port',duration:'Loading: 90 min. Maintenance: 30 min if tolerated',pharmacy:'Slade Pharmacy — refrigerated'},
+   labs:[{n:'Echo / LVEF',t:'MANDATORY before starting and every 3 months. Review before EVERY cycle.',c:'#e06c75'},{n:'Cardiac symptoms',t:'SOB, oedema, palpitations — screen every visit',c:'#e06c75'},{n:'FBC',t:'Baseline monitoring',c:'#4fc3a1'},{n:'LFTs',t:'Baseline monitoring',c:'#4fc3a1'}],
+   pmeds:[{d:'No routine pre-medication required',r:'—',t:'Antihistamines/paracetamol if prior infusion reaction'}],
+   chemo:[{d:'Trastuzumab',dose:'8mg/kg loading, then 6mg/kg Q3W',dil:'250mL NaCl 0.9% (loading) or 100mL NaCl 0.9% (maintenance). Do NOT use D5W.',rate:'Loading: 90 min. Maintenance: 30 min',n:'Do not shake. Observe 30 min post first dose. Monitor cardiac sx throughout.'}],
+   tox:[{n:'Cardiotoxicity / LV Dysfunction',g:'g3',a:'LVEF drop ≥16% from baseline OR <50%: HOLD, cardiology review. Symptomatic HF: CEASE, urgent cardiology.'},{n:'Infusion Reaction',g:'g2',a:'Fever, chills, rigors — slow rate, antihistamine, paracetamol. CEASE if bronchospasm/anaphylaxis.'},{n:'Pulmonary Toxicity',g:'g3',a:'New SOB, cough, hypoxia → HOLD, CXR, respiratory review.'}],
+   tips:['Echo/LVEF MUST be reviewed and documented before every cycle.','Cardiac symptoms screen every visit: SOB, ankle swelling, palpitations.','Do NOT use D5W — NaCl 0.9% only.','First dose: observe minimum 30 min post-infusion.']},
+  {id:'velcade',name:'Velcade (Bortezomib)',cat:'Haematology',ind:'Multiple myeloma, mantle cell lymphoma',cycle:'21 or 28 days',col:'#61afef',
+   ov:{regimen:'Bortezomib 1.3mg/m² SC (preferred) or IV',cycle:'21 or 28-day depending on regimen',access:'SC injection preferred',duration:'Brief visit ~10 min',pharmacy:'Slade Pharmacy'},
+   labs:[{n:'Platelets',t:'≥25 ×10⁹/L (lower threshold for myeloma)',c:'#f0a500'},{n:'Neutrophils',t:'≥1.0 ×10⁹/L',c:'#f0a500'},{n:'Baseline neuropathy',t:'Document CTCAE grade before EACH dose',c:'#e06c75'},{n:'HBV serology',t:'Check before starting',c:'#f0a500'}],
+   pmeds:[{d:'Aciclovir or Valaciclovir (ongoing)',r:'PO',t:'Throughout + 4 weeks post — VZV prophylaxis MANDATORY'}],
+   chemo:[{d:'Bortezomib',dose:'1.3 mg/m²',dil:'SC: 1.4mL NaCl 0.9% → 2.5mg/mL. IV: 3.5mL NaCl 0.9% → 1mg/mL.',rate:'SC: immediate. IV: bolus 3–5 sec.',n:'CRITICAL: SC and IV use DIFFERENT concentrations. Label syringes. SC preferred — lower neuropathy risk.'}],
+   tox:[{n:'Peripheral Neuropathy',g:'g3',a:'Grade EVERY dose. G2 with pain: reduce to 1.0mg/m² weekly. G3: HOLD until G1, restart 0.7mg/m².'},{n:'Thrombocytopenia',g:'g2',a:'Cyclical. Plt <25: hold. Bleeding precautions if <50.'},{n:'Herpes Zoster Reactivation',g:'g3',a:'Aciclovir/valaciclovir ongoing — confirm patient is taking it.'}],
+   tips:['SC vs IV reconstitution DIFFERENT: SC 1.4mL, IV 3.5mL. Wrong volume = wrong dose.','VZV prophylaxis — confirm patient has prescription and taking it.','Neuropathy grading every visit — key dose-modification driver.']},
+  {id:'zometa',name:'Zometa (Zoledronic Acid)',cat:'Bone Supportive',ind:'Bone metastases, hypercalcaemia of malignancy',cycle:'Monthly or Q12 weeks',col:'#61afef',
+   ov:{regimen:'Zoledronic acid 4mg IV over minimum 15 minutes',cycle:'Monthly or Q12 weeks',access:'Peripheral or port',duration:'~30 min total',pharmacy:'Slade Pharmacy — confirm eGFR-adjusted dose'},
+   labs:[{n:'eGFR / Creatinine',t:'CRITICAL: eGFR <30 = do NOT give. 30–60: dose reduce. Check BEFORE every infusion.',c:'#e06c75'},{n:'Calcium/Phosphate',t:'Correct hypocalcaemia BEFORE infusion',c:'#e06c75'},{n:'Magnesium',t:'Check and correct',c:'#f0a500'},{n:'Dental history',t:'Ask about dental procedures — ONJ risk',c:'#f0a500'}],
+   pmeds:[{d:'Calcium + Vitamin D (ongoing)',r:'PO',t:'500mg calcium + 400IU Vit D daily'}],
+   chemo:[{d:'Zoledronic acid',dose:'4mg (reduce if eGFR 30–60)',dil:'100mL NaCl 0.9% or D5W. NOT calcium-containing solutions.',rate:'Over MINIMUM 15 min (30 min recommended)',n:'Minimum 15 min is strict — faster = nephrotoxicity.'}],
+   tox:[{n:'Acute Phase Reaction',g:'g1',a:'Flu-like syndrome 24–48hrs post first dose. Pre-warn. Paracetamol regularly.'},{n:'Nephrotoxicity',g:'g3',a:'Check renal function BEFORE every dose. Never give eGFR <30 without specialist input.'},{n:'ONJ',g:'g3',a:'Ask about dental pain every visit. Jaw sx → cease, urgent dental review.'},{n:'Hypocalcaemia',g:'g2',a:'Supplement calcium/Vit D. Symptoms: perioral/digital paraesthesia, muscle cramps, tetany.'}],
+   tips:['Renal check before EVERY infusion.','ONJ screen: "Any dental work or dental pain?" every visit.','Minimum 15 min infusion — do not run faster.','Confirm patient taking daily calcium + Vit D.']},
+  {id:'enfortumab',name:'Enfortumab Vedotin',cat:'Urological',ind:'Locally advanced/metastatic urothelial cancer',cycle:'28 days (D1, D8, D15)',col:'#e06c75',
+   ov:{regimen:'Enfortumab vedotin 1.25mg/kg IV D1, D8, D15',cycle:'Every 28 days',access:'Peripheral IV or port (vesicant-like)',duration:'30 min infusion',pharmacy:'Slade Pharmacy — refrigerated, light-sensitive'},
+   labs:[{n:'Neutrophils',t:'≥1.5 ×10⁹/L',c:'#e06c75'},{n:'BSL (Glucose)',t:'CRITICAL — check before EVERY dose. >13.9 mmol/L: withhold.',c:'#e06c75'},{n:'Skin assessment',t:'Inspect at each visit',c:'#e06c75'},{n:'LFTs',t:'Monitor',c:'#f0a500'}],
+   pmeds:[{d:'Antihistamine (cetirizine 10mg)',r:'PO',t:'30 min pre'}],
+   chemo:[{d:'Enfortumab vedotin (EV)',dose:'1.25mg/kg (max 125mg)',dil:'250mL NaCl 0.9% ONLY (NOT D5W)',rate:'Over 30 min. Do NOT bolus.',n:'ADC — vesicant properties. Monitor IV site throughout. Confirm dose matches current weight.'}],
+   tox:[{n:'Hyperglycaemia',g:'g3',a:'BSL before EVERY dose. >13.9 mmol/L: withhold, glucose management before re-treating.'},{n:'Peripheral Neuropathy',g:'g3',a:'G2: reduce to 1.0mg/kg. G3+: hold.'},{n:'Severe Skin Reactions (SJS/TEN)',g:'g4',a:'BLACK BOX WARNING. Skin assessment every visit. Rash, blistering, mucosal involvement → CEASE, dermatology emergency.'},{n:'Ocular Toxicity',g:'g2',a:'Prophylactic lubricant eye drops from day 1. Ophthalmology if symptomatic.'}],
+   tips:['BSL check before every single dose.','Prophylactic eye drops from day 1.','Skin assessment every visit — black box warning.','Peripheral IV: excellent site assessment. Consider port for ongoing treatment.']},
+  {id:'paclitaxel',name:'Paclitaxel',cat:'Breast / Gynaecological',ind:'Breast, ovarian, NSCLC, endometrial',cycle:'Weekly or Q3W',col:'#c678dd',
+   ov:{regimen:'Paclitaxel IV (Cremophor EL formulation)',cycle:'Weekly (80mg/m²) or Q3W (175mg/m²)',access:'Port or large peripheral vein',duration:'1 hr (weekly) or 3 hrs (Q3W)',pharmacy:'Slade — confirm non-PVC bag dispensed'},
+   labs:[{n:'Neutrophils',t:'≥1.5 ×10⁹/L',c:'#e06c75'},{n:'Platelets',t:'≥75 ×10⁹/L',c:'#f0a500'},{n:'LFTs',t:'Bili >1.5× ULN → dose reduce',c:'#f0a500'},{n:'Baseline neuropathy',t:'Document each cycle',c:'#4fc3a1'}],
+   pmeds:[{d:'Dexamethasone 20mg',r:'IV (or oral 12hr and 6hr before)',t:'CRITICAL — prevents HSR from Cremophor EL. Do NOT omit.'},{d:'Promethazine 25mg',r:'IV',t:'30–60 min pre — H1 blocker'},{d:'Ranitidine 50mg or Famotidine 20mg',r:'IV',t:'30 min pre — H2 blocker'}],
+   chemo:[{d:'Paclitaxel',dose:'80mg/m² weekly or 175mg/m² Q3W',dil:'500mL NaCl 0.9% or D5W (0.3–1.2mg/mL)',rate:'1 hr (weekly) or 3 hrs (Q3W)',n:'Non-PVC tubing required. 0.22 micron in-line filter required. Stay at bedside for FIRST 15 MINUTES.'}],
+   tox:[{n:'Hypersensitivity Reaction',g:'g3',a:'STAY AT BEDSIDE first 15 min. Flushing, SOB, back pain: STOP. ABC. Adrenaline, steroids, antihistamine.'},{n:'Peripheral Neuropathy',g:'g2',a:'Cumulative. G2 functional limitation: reduce 20%. G3: HOLD.'},{n:'Alopecia',g:'g2',a:'Universal. Scalp cooling may be offered. Refer to wig service.'},{n:'Arthralgia/Myalgia',g:'g1',a:'D2–5 post infusion. Paracetamol, NSAIDs. Usually resolves D7.'}],
+   tips:['HSR vigilance: stay at bedside first 15 min. Pre-meds non-negotiable.','Non-PVC tubing required — standard tubing leaches DEHP.','Scalp cooling (DigniCap/Paxman) — check unit availability.']}
+];
+
+const TOXLISTS={
+  port:['Peripheral neuropathy','Cold dysaesthesia','Nausea/vomiting','Fatigue','Diarrhoea','Mucositis','Hand-foot syndrome','Alopecia','Constipation','Nil significant'],
+  infusor:['Fatigue','Nausea','Diarrhoea','Peripheral neuropathy','Cold dysaesthesia','Mucositis','Nil significant'],
+  sc:['Injection site reaction','Fatigue','Bone pain (G-CSF)','Nausea','Hot flushes','Arthralgia','Nil significant'],
+  im:['Injection site pain','Hot flushes','Arthralgia','Fatigue','Nausea','Nil significant'],
+  immuno:['Rash/pruritus','Fatigue','Diarrhoea/colitis sx','Nausea','Arthralgia/myalgia','SOB/cough','Thyroid sx','Headache','Vision changes','Nil irAE reported'],
+  herceptin:['Fatigue','Nausea','Cardiac sx (SOB, oedema, palpitations)','Infusion reaction','Arthralgia/myalgia','Rash','Nil significant']
+};
+
+const CHKLISTS={
+  port:['Consent documented?','Bloods reviewed and within threshold?','Echo/LVEF if cardiac-monitored regimen?','Pre-meds all given and documented?','Port site assessed and venous return confirmed?','Patient education on key toxicities given?','Next appointment confirmed?'],
+  infusor:['Infusor confirmed empty before disconnecting?','Stop time documented?','Port site assessed — no extravasation?','Delayed toxicities since D1 documented?','Next appointment confirmed?'],
+  sc:['Injection site documented?','Lot number/expiry documented?','Site reaction noted?','Rotation site recorded?','Next appointment confirmed?'],
+  im:['Both injection sites documented (L and R buttock)?','Lot number/expiry documented?','Slow injection confirmed (1–2 min per side)?','Platelets checked if applicable?','Loading dose schedule clear to patient?','Next appointment confirmed?'],
+  immuno:['irAE screening completed and documented?','In-line filter used and documented?','30-min post-infusion observation completed?','Bloods reviewed — LFTs, TFTs, glucose?','Patient education on irAE given?','Next appointment confirmed?'],
+  herceptin:['Echo/LVEF reviewed and documented?','Echo within required timeframe?','Cardiac symptoms screened?','Bloods reviewed and suitable to proceed?','In-line filter used?','30-min observation completed?','Next appointment confirmed?']
+};
+
+const AI_CONSULT_SP=`You are a specialist oncology clinical decision support AI for BCC (Blood Cancer Centre) Day Unit nursing staff in Australia. Provide evidence-based clinical guidance aligned with eviQ protocols and Mosaiq. Structure your response with: CLINICAL ASSESSMENT, PROTOCOL REFERENCE, TOXICITY GRADING, RECOMMENDED NURSING ACTION, DOSE MODIFICATION / HOLD CRITERIA, PATIENT EDUCATION POINTS, ESCALATION FLAGS. Be direct and actionable. Always note clinical decisions require medical officer review.`;
+
+const NOTE_SP=`You are a clinical documentation assistant for an oncology day unit nurse at BCC (Blood Cancer Centre), Bankstown, Sydney Local Health District, Australia.
+
+Generate a Mosaiq progress note that closely follows this exact BCC template style:
+
+PORT CHEMO EXAMPLE:
+Pt presented to BCC for [REGIMEN] [CYCLE]. Obs BTF. Pt denies falls, pressure injury, or flu sx.
+Bloods reviewed — suitable to proceed.
+Toxicities reviewed — [nil significant / list each individually e.g. peripheral neuropathy G1, ongoing, no dose modification required].
+Consent confirmed.
+Port accessed under ANTT using gripper needle. Venous return confirmed — line patent, site NAD.
+Pre-meds administered as per protocol.
+Tx administered as prescribed — nil adverse events noted. Pt tolerated procedure well.
+Port de-accessed on completion. Flushed with 20mL NaCl 0.9% pulsatile method, locked with heparin saline 50U/5mL. Gripper needle removed, gauze dressing applied.
+Next appt dates provided — pt aware. Stable on d/c.
+
+INFUSOR DISCONNECT EXAMPLE:
+Pt presented to BCC for 5-FU infusor removal — [REGIMEN] [CYCLE]. Obs BTF. Pt denies falls, pressure injury, or flu sx.
+Toxicities reviewed — [nil / list any].
+Infusor confirmed empty and disconnected from port under ANTT. Port site assessed — NAD, no signs of infection or extravasation.
+Flushed with 20mL NaCl 0.9% pulsatile method, locked with heparin saline 50U/5mL. Gripper needle removed, gauze dressing applied.
+Next appt dates provided — pt aware. Stable on d/c.
+
+SC INJECTION EXAMPLE:
+Pt presented to BCC for [DRUG/DOSE] [CYCLE]. Obs BTF. Pt denies falls, pressure injury, or flu sx.
+Toxicities reviewed — [nil / list any].
+Injection site assessed — no contraindications to administration.
+[DRUG, DOSE] administered via S/C injection to [abdomen/thigh] under ANTT. Pt tolerated procedure well — nil immediate adverse reaction.
+Next appt dates provided — pt aware. Stable on d/c.
+
+IM FASLODEX EXAMPLE:
+Pt presented to BCC for Faslodex (Fulvestrant) 500mg IM [CYCLE]. Obs BTF. Pt denies falls, pressure injury, or flu sx.
+Toxicities reviewed — [nil / list any].
+Injection sites assessed — no contraindications to administration.
+Fulvestrant 250mg/5mL administered via deep IM injection to left gluteus under ANTT. Fulvestrant 250mg/5mL administered via deep IM injection to right gluteus under ANTT. Slow injection technique used — approx 1–2 min per side. Pt tolerated procedure well — nil immediate adverse reaction.
+Next appt dates provided — pt aware. Stable on d/c.
+
+IMMUNOTHERAPY EXAMPLE:
+Pt presented to BCC for [AGENT/DOSE] [CYCLE]. Obs BTF. Pt denies falls, pressure injury, or flu sx.
+Bloods reviewed — suitable to proceed.
+irAE screening performed — [nil irAE reported / list any].
+[Access] accessed under ANTT. Venous return confirmed — line patent, site NAD.
+Tx administered as prescribed — nil adverse events noted. Pt tolerated procedure well.
+30-minute post-infusion observation completed — pt stable, no delayed reactions noted.
+Next appt dates provided — pt aware. Stable on d/c.
+
+HERCEPTIN/HER2 EXAMPLE:
+Pt presented to BCC for [REGIMEN] [CYCLE]. Obs BTF. Pt denies falls, pressure injury, or flu sx.
+Bloods reviewed — suitable to proceed.
+Echo reviewed — LVEF [X]%, suitable to proceed.
+Toxicities reviewed — [nil / list any]. Cardiac symptoms screened — [nil reported].
+[Access] accessed under ANTT. Venous return confirmed — line patent, site NAD.
+Tx administered as prescribed — nil adverse events noted. Pt tolerated procedure well.
+30-minute post-infusion observation completed — pt stable.
+Next appt dates provided — pt aware. Stable on d/c.
+
+STRICT RULES:
+- One sentence per line. No bullet points. No paragraphs. No headers.
+- Use exactly these abbreviations: BTF, ANTT, NAD, d/c, S/C, IM, IV, IVC, irAE, G1/G2/G3/G4, SOB, FBC, Obs
+- Use "NaCl 0.9%" not "N/S"
+- Toxicities: list each individually on its own line if present, or state "nil significant"
+- If echo required (HER2/Herceptin): include Echo/LVEF line after bloods line
+- Do NOT include "Pt reminded to report fever/symptoms" line
+- Final line always: "Next appt dates provided — pt aware. Stable on d/c."
+- Use [bracketed fields] for any variable data not provided
+- Produce ONLY the note text. No preamble, no commentary.`;
+
+const AI_EXAMPLES=['FOLFOX C3D1, G1 peripheral neuropathy and cold sensitivity. Can we proceed?','Nivolumab C5, patient reports 5 loose stools/day for 3 days. No fever.','Rituximab C1, patient developed rigors 30 min into infusion.','Herceptin C4, LVEF dropped from 65% to 48% on latest echo.','EV C1D8. BSL 14.2 mmol/L, patient has type 2 DM.','Pembrolizumab C8, TSH 0.01, fatigue and cold intolerance.'];
+
+let curTab='protocols',curNoteType=null,curMode='structured';
+
+function showTab(t){
+  ['protocols','ai','notes','detail'].forEach(id=>{
+    const el=document.getElementById('tab-'+id);
+    if(el)el.style.display='none';
+  });
+  document.getElementById('tab-'+t).style.display='block';
+  document.querySelectorAll('.cr-tab').forEach((b,i)=>{b.classList.toggle('on',['protocols','ai','notes'][i]===t);});
+  curTab=t;
+  window.scrollTo(0,0);
+}
+
+function filterProtos(q){renderProtos(q);}
+
+function renderProtos(q=''){
+  const list=document.getElementById('protoList');
+  const f=q.toLowerCase();
+  const cats={};
+  PROTOS.forEach(p=>{
+    if(!f||p.name.toLowerCase().includes(f)||p.ind.toLowerCase().includes(f)||p.cat.toLowerCase().includes(f)){
+      if(!cats[p.cat])cats[p.cat]=[];cats[p.cat].push(p);
+    }
+  });
+  if(!Object.keys(cats).length){list.innerHTML='<p style="color:#7a8a9a;text-align:center;padding:30px;font-size:12px">No protocols match</p>';return;}
+  list.innerHTML=Object.entries(cats).map(([cat,ps])=>`
+    <div class="cr-cat">${cat}</div>
+    ${ps.map(p=>`<div class="cr-card" onclick="openProto('${p.id}')">
+      <div style="width:36px;height:36px;border-radius:7px;background:${p.col}18;border:1px solid ${p.col}44;display:flex;align-items:center;justify-content:center;font-family:'DM Mono',monospace;font-size:8px;font-weight:500;color:${p.col};flex-shrink:0;text-align:center;line-height:1.2">${p.name.substring(0,4)}</div>
+      <div style="flex:1;min-width:0"><div class="cr-pname">${p.name}</div><div class="cr-psub">${p.ind}</div></div>
+      <div class="cr-arrow">›</div>
+    </div>`).join('')}
+  `).join('');
+}
+
+function openProto(id){
+  const p=PROTOS.find(x=>x.id===id);if(!p)return;
+  document.getElementById('dtitle').textContent=p.name;
+  document.getElementById('dsub').textContent=p.cycle;
+  const gc={g1:'#4fc3a1',g2:'#e5c07b',g3:'#f0a500',g4:'#e06c75'};
+  document.getElementById('dbody').innerHTML=`
+    ${sec('ov','📋','Overview',Object.entries(p.ov).map(([k,v])=>`<div class="info-row"><div class="info-lbl">${k}</div><div class="info-val">${v}</div></div>`).join(''))}
+    ${sec('lb','🔬','Pre-treatment Labs',p.labs.map(l=>`<div class="lab-row"><div class="dot" style="background:${l.c}"></div><div style="flex:1;color:#e8f0f8">${l.n}</div><div style="font-family:'DM Mono',monospace;font-size:9px;color:#7a8a9a;max-width:180px;text-align:right">${l.t}</div></div>`).join(''))}
+    ${sec('pm','💊','Pre-medications',p.pmeds.map(m=>`<div class="drug-blk"><div class="drug-nm">${m.d}</div><div class="drug-dt"><span>Route:</span> ${m.r} · ${m.t}</div></div>`).join(''))}
+    ${sec('ch','⚗️','Chemotherapy Order',p.chemo.map((c,i)=>`<div class="drug-blk"><div class="drug-nm">${i+1}. ${c.d}</div><div class="drug-dt"><span>Dose:</span> ${c.dose}<br><span>Diluent:</span> ${c.dil}<br><span>Rate:</span> ${c.rate}${c.n?'<br><br>'+c.n:''}</div></div>`).join(''))}
+    ${sec('tx','⚠️','Toxicities & Interventions',p.tox.map(t=>`<div class="tox-blk" style="border-left-color:${gc[t.g]}"><div class="tox-nm">${t.n}</div><div class="tox-act">${t.a}</div></div>`).join(''))}
+    ${sec('tp','💡','Bedside Nursing Tips',p.tips.map(t=>`<div class="tip-row">✦ ${t}</div>`).join(''))}
+    <div style="height:20px"></div>
+  `;
+  ['protocols','ai','notes'].forEach(t=>document.getElementById('tab-'+t).style.display='none');
+  document.getElementById('tab-detail').style.display='block';
+  window.scrollTo(0,0);
+}
+
+function sec(id,icon,title,content){
+  return`<div class="sec"><div class="sec-hdr" onclick="toggleSec('${id}')"><span style="font-size:13px">${icon}</span><span class="sec-title">${title}</span><span id="chev-${id}" style="color:#7a8a9a;font-size:11px">▾</span></div><div id="sec-${id}" class="sec-body">${content}</div></div>`;
+}
+function toggleSec(id){const b=document.getElementById('sec-'+id);const open=b.style.display!=='none';b.style.display=open?'none':'block';document.getElementById('chev-'+id).style.transform=open?'rotate(-90deg)':'';}
+function closeDetail(){document.getElementById('tab-detail').style.display='none';document.getElementById('tab-'+curTab).style.display='block';window.scrollTo(0,0);}
+
+function renderChips(){
+  document.getElementById('chips').innerHTML=AI_EXAMPLES.map(e=>`<div class="chip" onclick="setAI(this)">${e.length>50?e.substring(0,50)+'…':e}</div>`).join('');
+}
+function setAI(el){const i=Array.from(el.parentElement.children).indexOf(el);document.getElementById('aiInp').value=AI_EXAMPLES[i];}
+
+async function submitAI(){
+  const inp=document.getElementById('aiInp').value.trim();if(!inp)return;
+  const btn=document.getElementById('aiBtn');
+  const out=document.getElementById('aiOut');
+  const body=document.getElementById('aiBody');
+  btn.disabled=true;btn.textContent='Analysing...';
+  out.style.display='block';
+  body.innerHTML='<span class="spinner"></span>Analysing clinical scenario...';
+  try{
+    const r=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:1000,system:AI_CONSULT_SP,messages:[{role:'user',content:inp}]})});
+    const d=await r.json();
+    body.textContent=d.content?.map(i=>i.text||'').join('')||'Unable to generate response.';
+  }catch{body.textContent='Error — check connection and try again.';}
+  btn.disabled=false;btn.textContent='Generate Clinical Response →';
+}
+
+function selNoteType(t){
+  curNoteType=t;
+  document.querySelectorAll('.nt-btn').forEach(b=>b.classList.remove('on'));
+  document.getElementById('nt-'+t).classList.add('on');
+  document.getElementById('noteFormArea').style.display='block';
+  document.getElementById('noteOut').style.display='none';
+  document.getElementById('chkOut').style.display='none';
+  setMode('structured');
+}
+
+function setMode(m){
+  curMode=m;
+  document.getElementById('mode-structured').classList.toggle('on',m==='structured');
+  document.getElementById('mode-quickfill').classList.toggle('on',m==='quickfill');
+  document.getElementById('structuredForm').style.display=m==='structured'?'block':'none';
+  document.getElementById('quickfillForm').style.display=m==='quickfill'?'block':'none';
+  if(m==='structured')buildForm();
+}
+
+function buildForm(){
+  if(!curNoteType)return;
+  const t=curNoteType;
+  let h='<div style="font-family:\'DM Mono\',monospace;font-size:9px;color:#7a8a9a;letter-spacing:1px;text-transform:uppercase;margin-bottom:10px">Structured Builder</div>';
+  if(t==='sc'){
+    h+=fi('Medication + Dose','fDrug','e.g. Pegfilgrastim 6mg / G-CSF 300mcg');
+    h+=`<div class="form-2col">${fi('Cycle / Day','fCycle','e.g. C1D1')}${fsel('Injection Site','fSite',['abdomen','left thigh','right thigh'])}</div>`;
+  }else if(t==='im'){
+    h+=fi('Cycle / Day','fCycle','e.g. C1D1 (loading) / C2D1');
+  }else if(t==='immuno'){
+    h+=fi('Agent + Dose','fAgent','e.g. Pembrolizumab 200mg / Nivolumab 240mg');
+    h+=`<div class="form-2col">${fi('Cycle / Day','fCycle','e.g. C3D1')}${fsel('Access','fAccess',['port-a-cath','peripheral IVC'])}</div>`;
+  }else if(t==='herceptin'){
+    h+=`<div class="form-2col">${fi('Regimen','fRegimen','e.g. Herceptin')}${fi('Cycle / Day','fCycle','e.g. C4D1')}</div>`;
+    h+=`<div class="form-2col">${fi('LVEF %','fLVEF','e.g. 62')}${fi('Echo Date','fEchoDate','e.g. 01/05/2026')}</div>`;
+    h+=fsel('Access','fAccess',['port-a-cath','peripheral IVC']);
+  }else{
+    h+=`<div class="form-2col">${fi('Regimen','fRegimen','e.g. FOLFOX')}${fi('Cycle / Day','fCycle','e.g. C3D1')}</div>`;
+    if(t!=='infusor')h+=fsel('Access','fAccess',['port-a-cath','peripheral IVC']);
+  }
+  h+=`<label class="form-lbl">Toxicities this visit</label><div class="tox-list">`;
+  (TOXLISTS[t]||[]).forEach((tx,i)=>{
+    h+=`<div class="tox-item"><input type="checkbox" id="tc${i}" onchange="tgGrade(${i},'${tx}')"><label for="tc${i}">${tx}</label><select class="tox-grade" id="tg${i}" style="display:none"><option>G1</option><option>G2</option><option>G3</option><option>G4</option></select></div>`;
+  });
+  h+='</div>';
+  h+=`<label class="form-lbl">Additional notes / interventions</label><textarea class="form-inp" id="fExtra" rows="3" style="min-height:60px;resize:none" placeholder="e.g. Mg supplement given, transfusion in progress..."></textarea>`;
+  document.getElementById('structuredForm').innerHTML=h;
+}
+
+function fi(lbl,id,ph){return`<div><label class="form-lbl">${lbl}</label><input class="form-inp" id="${id}" placeholder="${ph}"></div>`;}
+function fsel(lbl,id,opts){return`<div><label class="form-lbl">${lbl}</label><select class="form-sel" id="${id}">${opts.map(o=>`<option>${o}</option>`).join('')}</select></div>`;}
+function tgGrade(i,tx){const cb=document.getElementById('tc'+i);const gr=document.getElementById('tg'+i);if(cb&&gr)gr.style.display=(cb.checked&&tx!=='Nil significant'&&tx!=='Nil irAE reported')?'inline-block':'none';}
+function gv(id){const e=document.getElementById(id);return e?e.value.trim():'';}
+
+function buildPrompt(){
+  const t=curNoteType;
+  if(curMode==='quickfill'){
+    return`Note type: ${t}. ${gv('qfRegimen')?'Regimen: '+gv('qfRegimen')+'.':''} Raw notes: ${gv('qfText')}`;
+  }
+  const tox=(TOXLISTS[t]||[]).map((tx,i)=>{
+    const cb=document.getElementById('tc'+i);
+    if(cb&&cb.checked){
+      if(tx==='Nil significant'||tx==='Nil irAE reported')return'nil significant';
+      const g=document.getElementById('tg'+i);
+      return`${tx} ${g?g.value:'G1'}`;
+    }return null;
+  }).filter(Boolean);
+  const toxStr=tox.length?tox.join('; '):'nil significant';
+  const extra=gv('fExtra');
+  const map={
+    port:`Port-a-cath chemotherapy. Regimen: ${gv('fRegimen')||'[REGIMEN]'} ${gv('fCycle')||'[CYCLE]'}. Access: ${gv('fAccess')||'port-a-cath'}. Toxicities: ${toxStr}. ${extra}`,
+    infusor:`5-FU infusor disconnect. Regimen: ${gv('fRegimen')||'[REGIMEN]'} ${gv('fCycle')||'[CYCLE]'}. Access: port-a-cath. Toxicities: ${toxStr}. ${extra}`,
+    sc:`SC injection. Medication: ${gv('fDrug')||'[DRUG/DOSE]'} ${gv('fCycle')||''}. Site: ${gv('fSite')||'abdomen'}. Concerns: ${toxStr}. ${extra}`,
+    im:`IM Faslodex injection. ${gv('fCycle')||'[CYCLE]'}. Toxicities: ${toxStr}. ${extra}`,
+    immuno:`Immunotherapy infusion. Agent: ${gv('fAgent')||'[AGENT/DOSE]'} ${gv('fCycle')||'[CYCLE]'}. Access: ${gv('fAccess')||'port-a-cath'}. irAE screening: ${toxStr}. ${extra}`,
+    herceptin:`HER2 agent infusion. Regimen: ${gv('fRegimen')||'[REGIMEN]'} ${gv('fCycle')||'[CYCLE]'}. Access: ${gv('fAccess')||'port-a-cath'}. Echo/LVEF: ${gv('fLVEF')||'[LVEF]'}% dated ${gv('fEchoDate')||'[DATE]'}. Toxicities: ${toxStr}. ${extra}`
+  };
+  return map[t]||'';
+}
+
+async function generateNote(){
+  const prompt=buildPrompt();if(!prompt.trim())return;
+  const btn=document.getElementById('noteGenBtn');
+  const out=document.getElementById('noteOut');
+  const body=document.getElementById('noteBody');
+  btn.disabled=true;btn.textContent='Generating note...';
+  out.style.display='block';
+  body.innerHTML='<span class="spinner"></span>Building Mosaiq-ready note...';
+  document.getElementById('chkOut').style.display='none';
+  try{
+    const r=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:1000,system:NOTE_SP,messages:[{role:'user',content:prompt}]})});
+    const d=await r.json();
+    const txt=d.content?.map(i=>i.text||'').join('')||'Unable to generate note.';
+    body.textContent=txt;
+    renderChk();
+  }catch(e){body.textContent='Error — check connection and try again.';}
+  btn.disabled=false;btn.textContent='Generate Note →';
+}
+
+function renderChk(){
+  document.getElementById('chkBody').innerHTML=(CHKLISTS[curNoteType]||[]).map(item=>`<div class="chk-item"><input type="checkbox"><span>${item}</span></div>`).join('');
+  document.getElementById('chkOut').style.display='block';
+}
+
+function copyNote(){
+  navigator.clipboard.writeText(document.getElementById('noteBody').textContent).then(()=>{
+    const b=document.getElementById('cpyBtn');b.textContent='Copied ✓';b.style.color='#4fc3a1';
+    setTimeout(()=>{b.textContent='Copy';b.style.color='';},2000);
+  });
+}
+
+
+function saveModalKey(){
+  const v=document.getElementById('keyModalInp').value.trim();
+  if(!v.startsWith('sk-ant-')){alert('Invalid key — must start with sk-ant-');return;}
+  localStorage.setItem('cr_api_key',v);
+  API_KEY=v;
+  document.getElementById('keyModal').style.display='none';
+}
+
+
+
+function toggleKeyPanel(){
+  const p=document.getElementById('keyPanel');
+  const showing=p.style.display!=='none';
+  p.style.display=showing?'none':'block';
+  if(!showing){
+    const inp=document.getElementById('keyInp');
+    inp.value=API_KEY||'';
+    inp.focus();
+    updateKeyStatus();
+  }
+}
+function saveKey(){
+  const v=document.getElementById('keyInp').value.trim();
+  if(!v){alert('Please paste your API key');return;}
+  if(!v.startsWith('sk-ant-')){alert('Invalid key — must start with sk-ant-');return;}
+  localStorage.setItem('cr_api_key',v);
+  API_KEY=v;
+  document.getElementById('keyPanel').style.display='none';
+  updateKeyStatus();
+  document.getElementById('keyBtn').style.borderColor='rgba(79,195,161,.5)';
+  document.getElementById('keyBtn').textContent='⚿ Key ✓';
+}
+function updateKeyStatus(){
+  const s=document.getElementById('keyStatus');
+  if(API_KEY){
+    s.textContent='Key saved — '+API_KEY.substring(0,18)+'...';
+    s.style.color='#4fc3a1';
+    document.getElementById('keyBtn').textContent='⚿ Key ✓';
+    document.getElementById('keyBtn').style.borderColor='rgba(79,195,161,.5)';
+  }else{
+    s.textContent='No key saved — paste your Anthropic API key above';
+    s.style.color='#e06c75';
+    document.getElementById('keyBtn').textContent='⚿ Set Key';
+    document.getElementById('keyBtn').style.borderColor='rgba(224,108,117,.3)';
+    document.getElementById('keyBtn').style.background='rgba(224,108,117,.08)';
+    document.getElementById('keyBtn').style.color='#e06c75';
+  }
+}
+
+renderProtos();
+renderChips();
+updateKeyStatus();
+</script>
+</body>
+</html>
